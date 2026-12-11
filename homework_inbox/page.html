@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<title>homework-inbox</title>
+<style>
+:root{--bg:#f6f6f4;--card:#fff;--panel:#f1f1ee;--ink:#0e0f11;--body:#40444b;--muted:#6f757d;--line:#e4e4e0;
+--blue:#2453a6;--red:#c0392b;--amber:#a86a00;--ok:#2e8b57;--r:18px}
+@media (prefers-color-scheme:dark){:root{--bg:#0e0f11;--card:#16181b;--panel:#1d2024;--ink:#f2f2f0;--body:#c9ccd1;
+--muted:#9096a0;--line:#2a2d32;--blue:#8fb4ff;--red:#ff7b6b;--amber:#f0b54a;--ok:#5fd09a}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--body);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+main{max-width:720px;margin:0 auto;padding:12px 14px 80px}
+.top{display:flex;justify-content:space-between;align-items:center;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ok);margin-right:6px}
+.dot.warn{background:var(--amber)}.dot.err{background:var(--red)}
+h1{font:600 34px/1.1 Georgia,serif;color:var(--ink);margin:18px 0 4px}
+h1 em{color:var(--blue)}
+.sub{color:var(--muted);margin-bottom:14px}
+.health{background:var(--panel);border-radius:14px;padding:10px 12px;font-size:13px;margin-bottom:14px}
+.health.bad{border-left:3px solid var(--amber)}
+.health div+div{margin-top:4px}
+.banner{background:var(--red);color:#fff;border-radius:12px;padding:10px 12px;margin-bottom:12px;display:none}
+.sec{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin:18px 0 8px;display:flex;justify-content:space-between}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);margin-bottom:10px;overflow:hidden}
+.card.late{box-shadow:inset 3px 0 0 var(--red)}
+.card.sent{opacity:.6}
+summary{list-style:none;cursor:pointer;padding:12px 14px}
+summary::-webkit-details-marker{display:none}
+.row{display:flex;align-items:center;gap:8px}
+.prio{font-size:11px;font-weight:700;border:1px solid var(--ink);color:var(--ink);border-radius:999px;padding:1px 7px}
+.prio.p5,.prio.p4{background:var(--ink);color:var(--bg)}
+.name{font-weight:650;color:var(--ink);flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wait{font-variant-numeric:tabular-nums;font-size:13px;color:var(--muted)}
+.late .wait{color:var(--red);font-weight:600}
+.tags{margin:4px 0;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+.tag{border:1px solid var(--line);border-radius:999px;padding:1px 7px;margin-right:4px;display:inline-block}
+.tag.ready{background:var(--blue);color:var(--bg);border-color:var(--blue)}
+.why{color:var(--blue);font-size:13px}
+.summ{font:17px/1.35 Georgia,serif;color:var(--ink);margin-top:2px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.detail{padding:0 14px 14px}
+.lbl{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin:12px 0 4px}
+.quote{background:var(--panel);border-radius:14px;padding:10px 12px;white-space:pre-wrap;word-wrap:break-word}
+.facts{margin:0;padding-left:18px}.facts small{color:var(--muted)}
+.ask{border:1px solid var(--blue);color:var(--blue);border-radius:14px;padding:8px 12px}
+textarea{width:100%;min-height:110px;border:1px solid var(--line);border-radius:14px;padding:10px 12px;font:inherit;color:var(--ink);background:var(--card)}
+.to{font-size:12px;color:var(--muted);margin-top:4px}
+.acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin-top:10px}
+button,.btn{font:inherit;font-size:14px;min-height:38px;border-radius:999px;padding:7px 14px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+button.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:disabled{opacity:.45;cursor:not-allowed}
+.small{font-size:12px;min-height:32px;padding:4px 10px}
+.empty{background:var(--card);border-radius:var(--r);padding:28px;text-align:center;font:20px Georgia,serif;color:var(--ink)}
+.sheet-bg{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:flex-end;justify-content:center;z-index:9}
+.sheet{background:var(--card);width:100%;max-width:560px;border-radius:24px 24px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom))}
+@media (min-width:700px){.sheet-bg{align-items:center}.sheet{border-radius:24px}}
+.sheet h2{font:600 24px Georgia,serif;color:var(--ink);margin:0 0 10px}
+.kv{font-size:13px;margin:4px 0}.kv b{display:inline-block;width:54px;color:var(--muted);font-weight:500}
+.exact{background:var(--panel);border-radius:14px;padding:10px 12px;white-space:pre-wrap;margin:10px 0;max-height:40vh;overflow:auto}
+.fine{font-size:12px;color:var(--muted)}
+.err{color:var(--red);font-size:13px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<main>
+  <div class="top"><span>homework-inbox</span><span role="status" aria-live="polite" id="fresh"><span class="dot"></span>loading</span></div>
+  <h1 id="count">Counting...</h1>
+  <div class="sub" id="sub"></div>
+  <div class="banner" id="banner" role="alert"></div>
+  <div class="health" id="health"></div>
+  <div class="sec"><span>Waiting on you <b id="n"></b></span><span>priority, then oldest</span></div>
+  <div id="list"></div>
+  <details id="fyiBox"><summary class="sec" style="padding:0"><span>FYI, no reply needed <b id="nf"></b></span><span>show</span></summary><div id="fyi"></div></details>
+</main>
+<div class="sheet-bg" id="sheetBg"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" id="sheet"></div></div>
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let S = null, lastOk = 0, openIds = new Set(), drafts = {}, sent = {}, sheet = null, lastPtr = {el: null, t: 0};
+const SEND_LOCK = 700;
+
+function ago(ts, now) {
+  const m = Math.max(0, Math.floor(((now || Date.now() / 1000) - ts) / 60));
+  if (m < 60) return m + ' m';
+  if (m < 1440) return Math.floor(m / 60) + ' h ' + (m % 60) + ' m';
+  return Math.floor(m / 1440) + ' d';
+}
+
+function card(i, fyi) {
+  const d = drafts[i.id] != null ? drafts[i.id] : i.draft;
+  const canSend = i.send && i.send.mode === 'send';
+  const s = sent[i.id];
+  const facts = (i.found || []).map(f => `<li>${esc(f.fact)} <small>(${esc(f.source)})</small></li>`).join('');
+  const st = i.status === 'researching' || i.status === 'queued' ? 'researching' : i.status === 'error' ? 'homework failed' : '';
+  return `<details class="card ${i.late && !fyi ? 'late' : ''} ${s ? 'sent' : ''}" data-id="${esc(i.id)}" ${openIds.has(i.id) ? 'open' : ''}>
+  <summary><div class="row"><span class="prio p${i.prio}">P${i.prio}</span><span class="name">${esc(i.name)}${i.group ? ' <small>' + esc(i.group) + '</small>' : ''}</span>
+  <span class="wait js-wait" data-since="${i.since}">${ago(i.since, S.now)}</span></div>
+  <div class="tags"><span class="tag">${esc(i.channel)}</span>${i.draft ? '<span class="tag ready">draft ready</span>' : ''}${st ? '<span class="tag">' + st + '</span>' : ''}</div>
+  ${i.why ? `<div class="why">${esc(i.why)}</div>` : ''}
+  <div class="summ">${esc(i.summary || i.subject || i.last_text)}</div></summary>
+  <div class="detail">
+    <div class="lbl">Their last message${i.n_in > 1 ? ' (of ' + i.n_in + ')' : ''}</div><div class="quote">${esc(i.last_text)}</div>
+    ${facts ? `<div class="lbl">Homework</div><ul class="facts">${facts}</ul>` : ''}
+    ${i.question ? `<div class="lbl">Question for you</div><div class="ask">${esc(i.question)}</div>` : ''}
+    ${i.error ? `<div class="err">${esc(i.error)}</div>` : ''}
+    ${fyi ? '' : `<div class="lbl">Draft reply, sends only on your yes</div>
+    <textarea class="js-draft" data-id="${esc(i.id)}" placeholder="${esc(i.no_draft || 'No draft yet. Write one here.')}">${esc(d)}</textarea>
+    <div class="to">${canSend ? 'To ' + esc(i.send.dest) + ', via ' + esc(i.send.via) : esc((i.send && i.send.why) || '')}</div>`}
+    ${s ? `<div class="to">Sent by you ${ago(s, S.now)} ago. The card closes when your reply shows up.</div>` : ''}
+    <div class="acts">
+      <button class="small js-hide" data-for="done" data-id="${esc(i.id)}">Done</button>
+      <button class="small js-hide" data-for="tomorrow" data-id="${esc(i.id)}">Tomorrow</button>
+      <button class="small js-redig" data-id="${esc(i.id)}">Redo homework</button>
+      ${i.url ? `<a class="btn small" href="${esc(i.url)}" target="_blank" rel="noopener">Open</a>` : ''}
+      ${fyi ? '' : canSend ? `<button class="primary js-approve" data-id="${esc(i.id)}" ${S.offline ? 'disabled' : ''}>Approve &amp; send</button>`
+        : `<button class="primary js-copy" data-id="${esc(i.id)}">Copy &amp; open</button>`}
+    </div>
+  </div></details>`;
+}
+
+function render() {
+  if (!S) return;
+  const items = S.items || [], fyi = S.fyi || [];
+  const bad = (S.health || []).filter(h => !h.ok);
+  const least = bad.length ? 'at least ' : '';
+  $('#count').innerHTML = items.length ? `${least}${items.length} <em>waiting</em> on you` : (bad.length ? 'at least 0 <em>waiting</em>' : 'Nobody is <em>waiting.</em>');
+  const late = items.filter(i => i.late).length;
+  const oldest = items.slice().sort((a, b) => a.since - b.since)[0];
+  $('#sub').textContent = items.length ? `${items.filter(i => i.draft).length} drafts ready, ${late} over ${S.late_minutes} m` + (oldest ? `, oldest ${ago(oldest.since, S.now)} (${oldest.name})` : '') : 'Every thread ends with your reply.';
+  const hl = $('#health');
+  hl.className = 'health' + (bad.length ? ' bad' : '');
+  hl.innerHTML = (bad.length ? bad.map(h => `<div><b>${esc(h.channel)}</b>: ${esc(h.note || 'not read')}. The count may be low.</div>`).join('') : `<div>${S.demo ? 'Demo data: made-up people, nothing leaves this machine.' : 'All channels read: ' + S.health.map(h => esc(h.channel)).join(', ') + '.'}</div>`)
+    + (S.llm ? '' : '<div>No LLM set up: ranked by question and wait time, no drafts. Set ANTHROPIC_API_KEY or HI_LLM_CMD.</div>')
+    + (S.allow_send ? '' : '<div>Sending is off: Copy &amp; open only. Start with --allow-send to send from here.</div>');
+  $('#n').textContent = items.length; $('#nf').textContent = fyi.length;
+  const ae = document.activeElement;
+  if (ae && ae.classList && ae.classList.contains('js-draft')) return;   // never redraw under your typing
+  $('#list').innerHTML = items.length ? items.map(i => card(i, false)).join('') : '<div class="empty">All clear.</div>';
+  $('#fyi').innerHTML = fyi.map(i => card(i, true)).join('');
+}
+
+function fresh() {
+  const f = $('#fresh');
+  if (!lastOk) return;
+  const s = Math.round(Date.now() / 1000 - lastOk);
+  const bad = S && (S.health || []).some(h => !h.ok);
+  f.innerHTML = S.offline ? `<span class="dot err"></span>offline, last good ${ago(lastOk)} ago` : `<span class="dot ${bad ? 'warn' : ''}"></span>live, updated ${s} s ago`;
+}
+
+async function load() {
+  try {
+    const r = await fetch('api/state', {cache: 'no-store', credentials: 'same-origin'});
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    S = await r.json(); S.offline = false; lastOk = Date.now() / 1000;
+    $('#banner').style.display = 'none';
+    render();
+  } catch (e) {
+    if (S) { S.offline = true; render(); }
+    $('#banner').style.display = 'block';
+    $('#banner').textContent = "Can't reach the server (" + e.message + '). Sending is off until it is back. Retrying.';
+  }
+  fresh();
+}
+
+const item = id => (S.items || []).concat(S.fyi || []).find(i => i.id === id);
+const newKey = () => (crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2) + Date.now());
+
+function openSheet(id, from) {
+  const i = item(id); if (!i) return;
+  const text = (drafts[id] != null ? drafts[id] : i.draft).trim();
+  if (!text) { alert('Write the reply first.'); return; }
+  sheet = {id, from, at: Date.now(), key: newKey(), text, dest: i.send.dest};
+  $('#sheet').innerHTML = `<h2 id="sheetTitle">Send this to ${esc(i.name)}?</h2>
+    <div class="kv"><b>To</b>${esc(i.send.dest)}</div><div class="kv"><b>Via</b>${esc(i.send.via)}</div>
+    <div class="exact">${esc(text)}</div>
+    <div class="fine">Exactly this text, once. Nothing else is sent.</div><div class="err" id="sheetErr"></div>
+    <div class="acts"><button class="js-cancel">Cancel</button><button class="primary js-send" disabled>Send now</button></div>`;
+  $('#sheetBg').style.display = 'flex';
+  setTimeout(() => { const b = $('.js-send'); if (b && sheet) { b.disabled = false; b.focus(); } }, SEND_LOCK);
+}
+
+function closeSheet() {
+  const from = sheet && sheet.from; sheet = null; $('#sheetBg').style.display = 'none';
+  if (from && document.body.contains(from)) from.focus();
+}
+
+async function doSend(btn) {
+  const sh = sheet; if (!sh) return;
+  btn.disabled = true; btn.textContent = 'Sending...';
+  try {
+    const r = await fetch('api/approve', {method: 'POST', credentials: 'same-origin',
+      headers: {'Content-Type': 'application/json', 'X-HI-Confirm': 'yes-i-tapped-send'},
+      body: JSON.stringify({item_id: sh.id, final_text: sh.text, confirm: true, dest: sh.dest, idem_key: sh.key})});
+    const j = await r.json();
+    if (!r.ok) throw new Error(j.error || ('HTTP ' + r.status));
+    sent[sh.id] = Date.now() / 1000; closeSheet(); render();
+  } catch (e) {
+    $('#sheetErr').textContent = e.message; btn.textContent = 'Not sent';   // stays disabled: reopen to try again
+  }
+}
+
+async function post(path, body) {
+  const r = await fetch(path, {method: 'POST', credentials: 'same-origin', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)});
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) alert(j.error || ('HTTP ' + r.status));
+  load();
+}
+
+// a real pointer or key press on this exact button, not a script click and not a double-click carried over
+const byHand = (e, btn) => e.isTrusted && e.detail === 1 && lastPtr.el === btn && Date.now() - lastPtr.t < 5000;
+document.addEventListener('pointerdown', e => { lastPtr = {el: e.target.closest('button'), t: Date.now()}; }, true);
+document.addEventListener('input', e => { if (e.target.classList.contains('js-draft')) drafts[e.target.dataset.id] = e.target.value; });
+document.addEventListener('toggle', e => { const c = e.target; if (c.dataset && c.dataset.id) c.open ? openIds.add(c.dataset.id) : openIds.delete(c.dataset.id); }, true);
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && sheet) closeSheet(); });
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.classList.contains('js-approve')) { if (byHand(e, b)) openSheet(b.dataset.id, b); return; }
+  if (b.classList.contains('js-send')) {
+    if (!b.disabled && sheet && byHand(e, b) && lastPtr.t > sheet.at + SEND_LOCK - 100) doSend(b);
+    return;
+  }
+  if (b.classList.contains('js-cancel')) return closeSheet();
+  if (b.classList.contains('js-copy')) {
+    const i = item(b.dataset.id); const t = drafts[i.id] != null ? drafts[i.id] : i.draft;
+    (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.resolve()).finally(() => { if (i.url) window.open(i.url, '_blank', 'noopener'); });
+    return;
+  }
+  if (b.classList.contains('js-hide')) return post('api/hide', {item_id: b.dataset.id, for: b.dataset.for});
+  if (b.classList.contains('js-redig')) return post('api/redig', {item_id: b.dataset.id});
+});
+$('#sheetBg').addEventListener('click', e => { if (e.target.id === 'sheetBg') closeSheet(); });
+load(); setInterval(load, 30000); setInterval(fresh, 5000);
+</script>
+</body>
+</html>

@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "homework-inbox"
+version = "0.1.0"
+description = "One phone-first page for Gmail + Slack: ranks what waits on you, drafts each reply, sends nothing without a tap to confirm."
+readme = "README.md"
+license = {text = "Apache-2.0"}
+authors = [{name = "Kilazi"}]
+requires-python = ">=3.9"
+dependencies = []
+
+[project.urls]
+Homepage = "https://kilazi.com/wiki/homework-inbox/"
+Source = "https://github.com/kilazi/homework-inbox"
+
+[project.scripts]
+homework-inbox = "homework_inbox.cli:main"
+
+[tool.setuptools]
+packages = ["homework_inbox"]
+
+[tool.setuptools.package-data]
+homework_inbox = ["page.html"]
